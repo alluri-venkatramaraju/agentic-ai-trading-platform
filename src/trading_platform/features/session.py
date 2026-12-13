@@ -1,5 +1,6 @@
 """Regular-session state with independent tick and closed-bar clocks."""
 
+import json
 from collections import deque
 from datetime import datetime
 from decimal import Decimal
@@ -143,6 +144,8 @@ class Intraday:
             self.last = 0
             self.complete = True
             self.cash = self.volume = 0.0
+            self.provider_cash=Decimal(0)
+            self.has_provider=True
         self.complete &= self.last == offset
         self.last = slot
         self.high = max(self.high, float(b.high))
@@ -157,6 +160,17 @@ class Intraday:
         approx = ratio(self.cash, self.volume) if self.complete else None
         trade = values["trade_vwap"]
         basis = trade if trade is not None else approx
+        if self.c.provider_vwap:
+            raw=json.loads(b.raw or "{}",parse_float=Decimal)
+            reported=Decimal(str(raw["vw"])) if raw.get("vw") is not None else None
+            if reported is not None and (not reported.is_finite() or reported<=0):
+                reported=None
+            if reported is None and b.volume:self.has_provider=False
+            elif reported is not None:self.provider_cash+=reported*b.volume
+            provider=float(self.provider_cash/Decimal(str(self.volume))) if self.complete and self.has_provider and self.volume else None
+            values["provider_bar_vwap"]=float(reported) if reported is not None else None
+            values["provider_session_vwap"]=provider
+            if trade is None and provider is not None:basis=provider
         values.update(self.previous)
         values.update(
             session_open=self.open,

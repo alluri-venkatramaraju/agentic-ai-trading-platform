@@ -1,0 +1,5 @@
+outs:
+- md5: 42cb91ee1a1576c8a1e6fa2c43b88dd1
+  size: 289
+  hash: md5
+  path: history.yaml

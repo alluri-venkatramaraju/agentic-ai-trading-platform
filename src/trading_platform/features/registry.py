@@ -51,6 +51,7 @@ class Config(BaseModel):
     history_days: PositiveInt
     ranges: tuple[PositiveInt, ...]
     session: Literal["XNYS"]
+    provider_vwap:bool=False
     origin: Literal["provider", "local", "single"] = "single"
     require_aligned: bool = False
     late: Literal["reject", "raise"]
