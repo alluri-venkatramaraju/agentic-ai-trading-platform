@@ -1,0 +1,7 @@
+features:
+  input: config/feature_fixture.yaml
+  root: data/local
+  symbols: [AAPL]
+  feed: iex
+  config: config/features.yaml
+  indicators: config/indicators.yaml

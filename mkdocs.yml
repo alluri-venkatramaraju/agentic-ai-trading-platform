@@ -1,0 +1,89 @@
+site_name: Agentic AI Intraday Trading Platform
+site_description: Paper trading architecture, market data operations and Python API
+strict: true
+exclude_docs: |
+  !/templates/verification_report.md
+hooks:
+  - scripts/docs_hooks.py
+watch:
+  - src/trading_platform
+theme:
+  name: mkdocs
+  color_mode: auto
+markdown_extensions:
+  - admonition
+  - attr_list
+  - tables
+  - fenced_code
+  - toc:
+      permalink: true
+plugins:
+  - search
+  - mermaid2
+  - mkdocstrings:
+      handlers:
+        python:
+          paths: [src]
+          options:
+            allow_inspection: false
+            docstring_style: numpy
+            show_root_heading: true
+            show_root_full_path: false
+            heading_level: 3
+            members_order: source
+            filters: ["!^_", "^__init__$"]
+            show_source: false
+            show_signature_annotations: true
+            separate_signature: true
+validation:
+  nav:
+    omitted_files: warn
+  links:
+    anchors: warn
+nav:
+  - Home: index.md
+  - CLI user guide: cli_user_guide.md
+  - Development:
+      - Developer guide and Python API: developer_guide.md
+      - Technical walkthrough: technical_guide.md
+      - Engineering skills: skills_catalog.md
+      - Verification report: templates/verification_report.md
+      - Dependency compatibility: dependency_compatibility.md
+  - Architecture:
+      - Target architecture: architecture.md
+      - Market data: market_data_architecture.md
+      - Data contracts: data_contracts.md
+      - S3 data lake: data_lake_design.md
+      - DVC and research: dvc_architecture.md
+      - Security: security.md
+      - Risk management: risk_management.md
+      - Model evaluation: model_evaluation.md
+      - Supervision: dot_integration.md
+  - Features:
+      - Feature engineering: feature_engineering.md
+      - Indicator catalog: indicator_catalog.md
+      - Feature contracts: feature_data_contracts.md
+      - Completion report: phase2_report.md
+  - Operations:
+      - Feature generation: runbooks/features.md
+      - Market data ingestion: runbooks/market_data_ingestion.md
+      - Data recovery: runbooks/data_recovery.md
+      - Research release recovery: runbooks/dataset_recovery.md
+  - Planning:
+      - Implementation plan: implementation_plan.md
+      - Acceptance requirements: requirements.md
+      - Technology decisions: technology_decisions.md
+  - Decision records:
+      - "001 · Modular monolith": adr/001.md
+      - "002 · Python and uv": adr/002.md
+      - "003 · Typed events": adr/003.md
+      - "004 · Persistence": adr/004.md
+      - "005 · Risk independence": adr/005.md
+      - "006 · Paper boundary": adr/006.md
+      - "007 · Shared features": adr/007.md
+      - "008 · Isolated AI": adr/008.md
+      - "009 · CPU-first evaluation": adr/009.md
+      - "010 · Read-only supervision": adr/010.md
+      - "011 · Offline research versioning": adr/011.md
+      - "012 · Read-only acquisition and publication": adr/012.md
+      - "013 · Feature state": adr/013.md

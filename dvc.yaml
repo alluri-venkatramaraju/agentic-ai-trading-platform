@@ -1,0 +1,42 @@
+stages:
+  validate_input:
+    cmd: uv run --locked python -m trading_platform.features.offline input
+    deps:
+      - ${features.input}
+      - ${features.config}
+      - ${features.indicators}
+      - src/trading_platform
+      - uv.lock
+    params: [features]
+    outs: [data/features_dvc/input.json]
+  generate_features:
+    cmd: uv run --locked python -m trading_platform.features.offline generate
+    deps:
+      - data/features_dvc/input.json
+      - ${features.input}
+      - ${features.config}
+      - ${features.indicators}
+      - src/trading_platform
+      - uv.lock
+    params: [features]
+    outs: [data/features_dvc/rows.jsonl]
+  validate_features:
+    cmd: uv run --locked python -m trading_platform.features.offline validate
+    deps:
+      - data/features_dvc/rows.jsonl
+      - ${features.config}
+      - ${features.indicators}
+      - src/trading_platform
+      - uv.lock
+    params: [features]
+    outs: [data/features_dvc/quality.json]
+  feature_manifest:
+    cmd: uv run --locked python -m trading_platform.features.offline manifest
+    deps:
+      - data/features_dvc/input.json
+      - data/features_dvc/quality.json
+      - data/features_dvc/rows.jsonl
+      - src/trading_platform
+      - uv.lock
+    params: [features]
+    outs: [data/features_dvc/manifest.json]

@@ -1,0 +1,16 @@
+version: v1
+schema_id: features1
+frames: [1, 60, 300, 900]
+buffer: 512
+warmup: 200
+batch: 4096
+stale_seconds: 15
+history_days: 5
+ranges: [5, 15, 30]
+session: XNYS
+late: reject
+persist: true
+disabled: []
+required: [ema_9, rsi]
+origin: single
+require_aligned: false

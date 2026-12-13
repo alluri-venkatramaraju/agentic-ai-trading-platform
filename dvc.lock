@@ -1,0 +1,162 @@
+schema: '2.0'
+stages:
+  validate_input:
+    cmd: uv run --locked python -m trading_platform.features.offline input
+    deps:
+    - path: config/feature_fixture.yaml
+      hash: md5
+      md5: d787b42f136bc5aad4b22b6f626063f1
+      size: 48
+    - path: config/features.yaml
+      hash: md5
+      md5: 96b0ff3a1ff41700a606d93522046afb
+      size: 264
+    - path: config/indicators.yaml
+      hash: md5
+      md5: b396113efb81b3c0b40a6d2f73024adc
+      size: 193
+    - path: src/trading_platform
+      hash: md5
+      md5: add396c36f234a917c9b0a5ce8052827.dir
+      size: 181841
+      nfiles: 28
+    - path: uv.lock
+      hash: md5
+      md5: 9dc74e5ed0ad3f3a9f5f01ec744713f2
+      size: 291446
+    params:
+      params.yaml:
+        features:
+          input: config/feature_fixture.yaml
+          root: data/local
+          symbols:
+          - AAPL
+          feed: iex
+          config: config/features.yaml
+          indicators: config/indicators.yaml
+    outs:
+    - path: data/features_dvc/input.json
+      hash: md5
+      md5: 1abae9fac43eab437c8f952aea006791
+      size: 368
+  generate_features:
+    cmd: uv run --locked python -m trading_platform.features.offline generate
+    deps:
+    - path: config/feature_fixture.yaml
+      hash: md5
+      md5: d787b42f136bc5aad4b22b6f626063f1
+      size: 48
+    - path: config/features.yaml
+      hash: md5
+      md5: 96b0ff3a1ff41700a606d93522046afb
+      size: 264
+    - path: config/indicators.yaml
+      hash: md5
+      md5: b396113efb81b3c0b40a6d2f73024adc
+      size: 193
+    - path: data/features_dvc/input.json
+      hash: md5
+      md5: 1abae9fac43eab437c8f952aea006791
+      size: 368
+    - path: src/trading_platform
+      hash: md5
+      md5: add396c36f234a917c9b0a5ce8052827.dir
+      size: 181841
+      nfiles: 28
+    - path: uv.lock
+      hash: md5
+      md5: 9dc74e5ed0ad3f3a9f5f01ec744713f2
+      size: 291446
+    params:
+      params.yaml:
+        features:
+          input: config/feature_fixture.yaml
+          root: data/local
+          symbols:
+          - AAPL
+          feed: iex
+          config: config/features.yaml
+          indicators: config/indicators.yaml
+    outs:
+    - path: data/features_dvc/rows.jsonl
+      hash: md5
+      md5: 1c26dfa4d0410dd7594d1c416660e175
+      size: 564902
+  validate_features:
+    cmd: uv run --locked python -m trading_platform.features.offline validate
+    deps:
+    - path: config/features.yaml
+      hash: md5
+      md5: 96b0ff3a1ff41700a606d93522046afb
+      size: 264
+    - path: config/indicators.yaml
+      hash: md5
+      md5: b396113efb81b3c0b40a6d2f73024adc
+      size: 193
+    - path: data/features_dvc/rows.jsonl
+      hash: md5
+      md5: 1c26dfa4d0410dd7594d1c416660e175
+      size: 564902
+    - path: src/trading_platform
+      hash: md5
+      md5: add396c36f234a917c9b0a5ce8052827.dir
+      size: 181841
+      nfiles: 28
+    - path: uv.lock
+      hash: md5
+      md5: 9dc74e5ed0ad3f3a9f5f01ec744713f2
+      size: 291446
+    params:
+      params.yaml:
+        features:
+          input: config/feature_fixture.yaml
+          root: data/local
+          symbols:
+          - AAPL
+          feed: iex
+          config: config/features.yaml
+          indicators: config/indicators.yaml
+    outs:
+    - path: data/features_dvc/quality.json
+      hash: md5
+      md5: baa0df98a8b1223977220f521bef3b20
+      size: 89
+  feature_manifest:
+    cmd: uv run --locked python -m trading_platform.features.offline manifest
+    deps:
+    - path: data/features_dvc/input.json
+      hash: md5
+      md5: 1abae9fac43eab437c8f952aea006791
+      size: 368
+    - path: data/features_dvc/quality.json
+      hash: md5
+      md5: baa0df98a8b1223977220f521bef3b20
+      size: 89
+    - path: data/features_dvc/rows.jsonl
+      hash: md5
+      md5: 1c26dfa4d0410dd7594d1c416660e175
+      size: 564902
+    - path: src/trading_platform
+      hash: md5
+      md5: add396c36f234a917c9b0a5ce8052827.dir
+      size: 181841
+      nfiles: 28
+    - path: uv.lock
+      hash: md5
+      md5: 9dc74e5ed0ad3f3a9f5f01ec744713f2
+      size: 291446
+    params:
+      params.yaml:
+        features:
+          input: config/feature_fixture.yaml
+          root: data/local
+          symbols:
+          - AAPL
+          feed: iex
+          config: config/features.yaml
+          indicators: config/indicators.yaml
+    outs:
+    - path: data/features_dvc/manifest.json
+      hash: md5
+      md5: 0ef937172e0c9ea39a2caefe0fde21ad
+      size: 539

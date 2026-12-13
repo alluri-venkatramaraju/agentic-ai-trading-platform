@@ -1,0 +1,11 @@
+# Design inventory only. No executable commands or active DVC stages.
+snapshot: {phase: 1, needs: []}
+validate: {phase: 1, needs: [snapshot]}
+normalize: {phase: 1, needs: [validate]}
+indicators: {phase: 2, needs: [normalize]}
+features: {phase: 7, needs: [indicators]}
+split: {phase: 7, needs: [features]}
+train: {phase: 7, needs: [split]}
+evaluate: {phase: 6, needs: [normalize]}
+backtest: {phase: 3, needs: [indicators]}
+report: {phase: 3, needs: [backtest]}

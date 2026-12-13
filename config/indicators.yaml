@@ -1,0 +1,13 @@
+ema: [9, 21, 50, 200]
+sma: [20, 50, 200]
+direction: 14
+rsi: 14
+macd: [12, 26, 9]
+stochastic: [5, 3]
+roc: [5, 10, 20]
+returns: [1, 5]
+atr: 14
+bands: 20
+deviations: 2.0
+volatility: 20
+volume: 20

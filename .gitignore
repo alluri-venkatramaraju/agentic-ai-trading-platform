@@ -1,0 +1,89 @@
+.vscode
+.vscode/
+.venv/
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+__pycache__/
+*.py[cod]
+.*_cache/
+.coverage*
+htmlcov/
+dist/
+build/
+*.egg-info/
+*.sqlite*
+*.db
+*.duckdb*
+*.parquet
+*.log
+/data/**
+!/data/**/
+!/data/**/*.dvc
+reports/
+mlruns/
+.ipynb_checkpoints/
+
+# Secrets and credentials
+.env
+.env.*
+!.env.example
+.aws/
+*.pem
+*.key
+
+# DVC local files
+.dvc/cache/
+.dvc/tmp/
+.dvc/config.local
+
+# Market data
+/data/spool/
+/data/cache/
+
+# Data files
+*.parquet
+*.arrow
+*.feather
+*.duckdb
+*.duckdb.wal
+*.sqlite
+*.sqlite3
+*.db
+
+# ML model artifacts
+*.pkl
+*.joblib
+*.pt
+*.pth
+*.onnx
+*.safetensors
+
+# MLflow local artifacts
+mlruns/
+mlartifacts/
+
+# Application runtime
+logs/
+tmp/
+
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+*.tfvars
+!*.tfvars.example
+
+# macOS
+.DS_Store
+.env *
+*.sqlite-*
+*.db-*
+
+/snapshots/*.json
+
+# Generated MkDocs site
+/site/

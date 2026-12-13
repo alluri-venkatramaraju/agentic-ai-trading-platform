@@ -1,0 +1,65 @@
+[project]
+name = "trading-platform"
+version = "0.1.0"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "boto3>=1.43.117",
+    "duckdb>=2.0.1",
+    "exchange-calendars>=4.13.4",
+    "httpx>=0.29.0",
+    "numpy>=2.5.5",
+    "pandas>=3.1.2",
+    "prometheus-client>=0.26.0",
+    "pyarrow>=26.0.1",
+    "pydantic>=2,<3",
+    "pydantic-settings>=2,<3",
+    "python-dotenv>=1.2.4",
+    "pyyaml>=6,<7",
+    "ta-lib>=0.8.4",
+    "typer>=0.29.3",
+    "websockets>=17.4",
+]
+
+[build-system]
+requires = ["uv_build>=0.8,<0.13"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "pytest",
+    "pytest-asyncio",
+    "pytest-cov",
+    "ruff",
+    "mypy",
+    "types-pyyaml",
+    "pre-commit",
+    "pip-audit",
+    "dvc[s3]>=3.67.1",
+]
+docs = [
+    "mkdocs>=1.6,<2",
+    "mkdocs-mermaid2-plugin>=1.2.3",
+    "mkdocstrings[python]>=0.27",
+]
+reports = [
+    "plotly>=7.2.0",
+]
+
+[tool.mypy]
+strict = true
+plugins = ["pydantic.mypy"]
+
+[tool.ruff.lint]
+extend-select = ["I", "UP", "B"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "--strict-markers"
+asyncio_default_fixture_loop_scope = "function"
+
+[[tool.mypy.overrides]]
+module = ["pyarrow.*", "boto3.*", "botocore.*", "exchange_calendars.*", "pandas.*"]
+ignore_missing_imports = true
+
+[project.scripts]
+trading = "trading_platform.cli:main"

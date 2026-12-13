@@ -1,0 +1,8 @@
+bucket: trading-ai-agent-us-east-1
+region: us-east-1
+prefix: datalake
+manifest_prefix: manifests
+remote: trading-storage
+feed: iex
+symbols: [SPY, QQQ, NVDA, AAPL, MSFT, AMZN, META, AMD, TSLA, GOOGL]
+windows: [1, 60, 300, 900]

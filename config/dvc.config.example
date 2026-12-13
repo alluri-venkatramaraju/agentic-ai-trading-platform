@@ -1,0 +1,5 @@
+[core]
+    remote = trading-storage
+['remote "trading-storage"']
+    url = s3://trading-ai-agent-us-east-1/dvc-remote
+    region = us-east-1
