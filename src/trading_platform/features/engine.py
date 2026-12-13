@@ -6,6 +6,7 @@ from datetime import UTC, datetime, timedelta
 from time import perf_counter
 from typing import Literal, Self
 
+import numpy as np
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, model_validator
 
 from trading_platform.market_data.events import BarEvent, Event, QuoteEvent, TradeEvent
@@ -109,6 +110,7 @@ class Window:
             Validated feature settings and indicator periods for the run.
         """
         self.bars: deque[BarEvent] = deque(maxlen=c.buffer)
+        self.matrix = np.empty((5, c.buffer), dtype=float)
         self.session = Intraday(c)
         self.undo = self.session
 
@@ -137,7 +139,10 @@ class Window:
                 self.session.slots.pop(
                     int((b.timestamp - start).total_seconds()) + b.timeframe, None
                 )
+        if len(self.bars) == self.bars.maxlen:
+            self.matrix[:, :-1] = self.matrix[:, 1:]
         self.bars.append(b)
+        self.matrix[:, len(self.bars) - 1] = (b.open, b.high, b.low, b.close, b.volume)
         self.session.push(b, start, end, v)
 
 
@@ -289,7 +294,18 @@ class Engine:
         v = tape.read(at, self.c.stale_seconds)
         w.append(e, start, end, v)
         tick = perf_counter()
-        v.update(self.registry.calculate(tuple(w.bars)))
+        v.update(
+            self.registry.evaluate(
+                dict(
+                    zip(
+                        ("open", "high", "low", "close", "volume"),
+                        w.matrix[:, : len(w.bars)],
+                        strict=True,
+                    )
+                ),
+                e.timeframe,
+            )
+        )
         self.indicator_time = perf_counter() - tick
         warm = len(w.bars) >= self.c.warmup
         ready = warm and all(v[k] is not None for k in self.c.required)

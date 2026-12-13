@@ -41,7 +41,8 @@ def validate(rows: Iterable[Feature], c: Config) -> int:
         "vwap_deviation",
         "tod_rvol",
     }
-    if c.provider_vwap:names.update({"provider_bar_vwap","provider_session_vwap"})
+    if c.provider_vwap:
+        names.update({"provider_bar_vwap", "provider_session_vwap"})
     names.update(
         f"or_{m}_{side}{suffix}"
         for m in c.ranges

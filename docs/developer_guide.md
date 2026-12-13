@@ -139,3 +139,15 @@ See the [catalog](indicator_catalog.md) for units and the [runbook](runbooks/fea
 ::: trading_platform.features.session
 
 ::: trading_platform.features.validation
+
+## Historical research
+
+[Backfill and recovery](runbooks/historical_backfill.md)
+
+::: trading_platform.features.history
+
+::: trading_platform.features.release
+
+::: trading_platform.features.publish
+
+::: trading_platform.features.audit

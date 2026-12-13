@@ -91,3 +91,7 @@ uv run trading --network market-data stream
 ```
 
 The first two send one Alpaca latest-bar request and one AWS HeadBucket respectively. Acquisition defaults to local storage. Adding --s3 to download or stream authorizes storage operations at the CLI level and requires separate upload approval. No command provisions resources or pushes DVC objects. See [ingestion](docs/runbooks/market_data_ingestion.md), [contracts](docs/data_contracts.md), [lake layout](docs/data_lake_design.md), [DVC](docs/dvc_architecture.md) and [recovery](docs/runbooks/data_recovery.md).
+
+## Historical IEX release
+
+The [historical runbook](docs/runbooks/historical_backfill.md) covers the initial run, resumption, incremental updates, S3 publication, DVC receipts and DuckDB examples. The December 13, 2026 audit covers January 2 through December 11. All ten symbols span 238 sessions. The release contains 919,348 observed minutes, 179,677 complete five-minute bars and 57,627 complete fifteen-minute bars. Open `reports/history/index.html` locally and see `reports/history/quality.json` for the 30 audited groups.

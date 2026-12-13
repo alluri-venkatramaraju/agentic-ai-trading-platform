@@ -65,3 +65,7 @@ The final offline suite passed 74 tests with 2 external probes skipped. Package 
 - 2.12 CLI, health, ten-symbol benchmark and feature coverage. Offline gate passed (94 passed, 2 external probes skipped).
 
 See the [Phase 2 completion report](docs/phase2_report.md) for the synthetic benchmark, coverage, DVC evidence and open security and external gates. Phase 3 remains on hold.
+
+### Phase 2 historical validation
+
+On December 13, 2026, the local IEX audit validated 1,156,652 feature rows across three widths and ten symbols. Three sampled sessions reproduced 1,248 rows with zero differences. Gaps remain explicit. See the [operational runbook](docs/runbooks/historical_backfill.md). Phase 3 remains on hold.

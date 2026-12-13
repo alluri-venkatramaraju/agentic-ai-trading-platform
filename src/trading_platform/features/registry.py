@@ -51,7 +51,7 @@ class Config(BaseModel):
     history_days: PositiveInt
     ranges: tuple[PositiveInt, ...]
     session: Literal["XNYS"]
-    provider_vwap:bool=False
+    provider_vwap: bool = False
     origin: Literal["provider", "local", "single"] = "single"
     require_aligned: bool = False
     late: Literal["reject", "raise"]
@@ -76,7 +76,13 @@ class Config(BaseModel):
     @property
     def fingerprint(self) -> str:
         """Return a stable SHA-256 over normalized configuration including parameters."""
-        return digest(encode(self.model_dump()).encode())
+        return digest(
+            encode(
+                self.model_dump(
+                    exclude=set() if self.provider_vwap else {"provider_vwap"}
+                )
+            ).encode()
+        )
 
 
 def load(
@@ -170,10 +176,15 @@ class Registry:
         arrays = dict(
             zip(("open", "high", "low", "close", "volume"), cols, strict=True)
         )
+        return self.evaluate(arrays, bars[-1].timeframe)
+
+    def evaluate(self, arrays: Inputs, width: int) -> Values:
+        """Apply identical scalar definitions to ordered, equal-length cached vectors."""
+        length = len(arrays["close"])
         return {
             n: float(x)
-            if len(bars) >= i.history
-            and bars[-1].timeframe in i.frames
+            if length >= i.history
+            and width in i.frames
             and (x := i.compute(arrays)) is not None
             and np.isfinite(x)
             else None

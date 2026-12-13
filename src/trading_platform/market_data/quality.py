@@ -223,10 +223,10 @@ class Quality:
         return event.model_copy(update={"quality": status})
 
 
-def bucket_start(timestamp:datetime,opening:datetime,width:int)->datetime:
+def bucket_start(timestamp: datetime, opening: datetime, width: int) -> datetime:
     """Floor a regular event to a session-anchored interval of width seconds."""
-    step=timedelta(seconds=width)
-    return opening+((timestamp-opening)//step)*step
+    step = timedelta(seconds=width)
+    return opening + ((timestamp - opening) // step) * step
 
 
 class Windows:
@@ -281,7 +281,7 @@ class Windows:
         watermark = t.timestamp - timedelta(seconds=self.c.watermark)
         self.water[t.symbol] = max(self.water.get(t.symbol, watermark), watermark)
         for width in self.c.windows:
-            start = bucket_start(t.timestamp,span[0],width)
+            start = bucket_start(t.timestamp, span[0], width)
             key = (t.symbol, start, width)
             end = start + timedelta(seconds=width)
             if end <= self.water[t.symbol]:

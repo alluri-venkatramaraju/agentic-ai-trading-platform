@@ -65,6 +65,7 @@ nav:
       - Feature contracts: feature_data_contracts.md
       - Completion report: phase2_report.md
   - Operations:
+      - Historical backfill: runbooks/historical_backfill.md
       - Feature generation: runbooks/features.md
       - Market data ingestion: runbooks/market_data_ingestion.md
       - Data recovery: runbooks/data_recovery.md

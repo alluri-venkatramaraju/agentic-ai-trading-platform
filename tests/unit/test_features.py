@@ -385,3 +385,109 @@ def test_time_alignment_ready_policy() -> None:
     assert engine.push(t, future) is None
     assert engine.push(future.ingested, future)
     assert now.aligned[900] and now.aligned[900]["session_open"] == 100
+
+
+def test_history_rollup_and_resume(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from trading_platform.features import audit, history, publish, release
+    from trading_platform.features.offline import synthetic
+    from trading_platform.features.registry import load
+    from trading_platform.market_data.events import encode
+    from trading_platform.market_data.quality import session
+
+    c = Settings(root=tmp_path / "market", spool=tmp_path / "queue", symbols=("AAPL",))
+    lake = Lake(c, Local(c.root))
+    cfg = load(history.CONFIG).model_copy(update={"warmup": 1, "required": ("range",)})
+    day = history.PILOT[0]
+    bounds = session(day)
+    assert bounds
+    start = bounds[0]
+    rows = [
+        synthetic("AAPL", start, i, 60).model_copy(
+            update={"raw": encode({"n": 1, "vw": 100 + i})}
+        )
+        for i in range(30)
+    ]
+    assert len(history.aggregate(rows[:2] + rows[3:], 900)) == 1
+    combined = history.aggregate(rows[:5], 300)[0]
+    assert combined.open == rows[0].open and combined.close == rows[4].close
+    assert combined.volume == sum(b.volume for b in rows[:5])
+    assert json.loads(combined.raw)["n"] == 5
+    assert float(json.loads(combined.raw)["vw"]) == pytest.approx(
+        sum((100 + i) ** 2 for i in range(5)) / 510
+    )
+    assert history.aggregate([], 300) == []
+    assert history.calendar(start)[-1] < day
+    lake.publish([(b, False) for b in rows])
+    for module in (history, release, audit, publish):
+        monkeypatch.setattr(module, "settings", lambda: c)
+        monkeypatch.setattr(module, "BASE", tmp_path)
+        monkeypatch.setattr(module, "load", lambda _: cfg)
+    monkeypatch.setattr(audit, "calendar", lambda _: [day])
+    monkeypatch.setattr(audit, "REPORT", tmp_path)
+    monkeypatch.setattr(audit, "SAMPLE", ())
+    parts = history.inventory(lake)[day, "AAPL"]
+    task = ("AAPL", [(day, parts)], "fixture")
+    assert release.materialize(task)["features"] == 38
+    assert release.materialize(task)["skipped"] == 1
+    assert len(publish.select_parts("minutes")) == 2
+    assert len(publish.select_parts("rollups")) == 2
+    assert len(publish.select_parts("gold")) == 9
+    # Thirty minutes cannot supply the release's required EMA 200.
+    with pytest.raises(ValueError, match="Output quality mismatch"):
+        audit.audit()
+    store = Mock()
+    store.client.head_bucket.return_value = {
+        "ResponseMetadata": {"HTTPHeaders": {"x-amz-bucket-region": "us-east-1"}}
+    }
+    store.keys.return_value = []
+    remote = Local(tmp_path / "remote")
+    store.put.side_effect = remote.put
+    store.get.side_effect = remote.get
+    store.uploads = store.upload_bytes = 0
+    monkeypatch.setattr(publish, "S3", lambda _: store)
+    publish.publish("pilot")
+    assert len(remote.keys("manifests/commits")) == 1
+    store.client.head_bucket.return_value["ResponseMetadata"]["HTTPHeaders"][
+        "x-amz-bucket-region"
+    ] = "other"
+    with pytest.raises(ValueError):
+        publish.publish("gold")
+
+
+@pytest.mark.asyncio
+async def test_missing_only_history(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from unittest.mock import AsyncMock
+
+    from trading_platform.features import history
+
+    c = Settings(root=tmp_path / "lake", spool=tmp_path / "spool", symbols=("AAPL",))
+    monkeypatch.setattr(history, "settings", lambda: c)
+    monkeypatch.setattr(history, "BASE", tmp_path)
+    page = AsyncMock(
+        return_value={
+            "bars": {
+                "AAPL": [
+                    {
+                        "t": "2026-01-02T14:30:00Z",
+                        "o": 100,
+                        "l": 99,
+                        "h": 102,
+                        "c": 101,
+                        "v": 100,
+                    }
+                ]
+            }
+        }
+    )
+    monkeypatch.setattr("trading_platform.market_data.alpaca.Historical.page", page)
+    await history.acquire([history.PILOT[0]])
+    await history.acquire([history.PILOT[0]])
+    assert page.await_count == 1
+    assert page.await_args is not None
+    assert page.await_args.args[1]["adjustment"] == "raw"
+    with pytest.raises(ValueError):
+        await history.acquire([datetime(2026, 1, 3).date()])

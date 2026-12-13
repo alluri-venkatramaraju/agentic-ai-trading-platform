@@ -1,0 +1,26 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>IEX · Historical research</title>
+<style>body{margin:3% auto;max-width:1400px;padding:0 24px;color:#132d41;background:#f3f6f8;font:15px system-ui}header{letter-spacing:.15em;color:#126760;font-weight:700}h1{font-size:32px;margin:.4em 0}section{display:flex;flex-wrap:wrap;gap:18px;align-items:end}input,button,select{display:block;padding:9px;border:1px solid #b7cbd4;border-radius:5px;font:inherit;background:white;color:inherit;margin-top:5px}button{background:#116c63;color:white;cursor:pointer}#summary{font-weight:600}#plot{border-radius:12px;overflow:hidden}small{color:#465e71}</style>
+<header>MARKET RESEARCH &nbsp; / &nbsp; IEX · RAW</header><h1>Intraday history</h1>
+<section><label>Symbol<select id="symbol"></select></label><label>Interval<select id="frame"><option value="60">1 minute</option><option value="300">5 minutes</option><option value="900">15 minutes</option></select></label><label>First session<input type="date" id="first"></label><label>Last session<input type="date" id="last"></label><button id="apply">View range</button></section>
+<p id="summary"></p><p>UTC · Up to 5 sessions per view. Select a legend item to toggle an overlay. Missing candles are omitted.</p><div id="plot"></div>
+<script src="plotly.js"></script><script>
+const days=__DAYS__,fields=__FIELDS__,el=id=>document.getElementById(id);
+for(let s of [...new Set(days.map(d=>d.symbol))].sort())el('symbol').add(new Option(s,s));
+for(let id of ['first','last']){el(id).min=days[0].day;el(id).max=el(id).value=days.at(-1).day}
+let data=[];function deliver(rows){data.push(...rows)}
+async function draw(){
+const s=el('symbol').value,w=el('frame').value,selected=days.filter(d=>d.symbol===s&&d.day>=el('first').value&&d.day<=el('last').value),summary=el('summary');
+if(!selected.length||selected.length>5){Plotly.purge('plot');summary.textContent='Choose a range containing 1–5 trading sessions.';return}
+el('apply').disabled=true;data=[];
+try{
+for(let d of selected){await new Promise((resolve,reject)=>{let a=document.createElement('script');a.src='charts/'+s+'-'+w+'-'+d.day+'.js';a.onload=()=>{a.remove();resolve()};a.onerror=reject;document.head.append(a)})}
+const col=i=>data.map(r=>r[i]), x=col(0), expected=selected.reduce((v,d)=>v+d.expected*60/+w,0);
+summary.textContent=s+'   ·   '+data.length.toLocaleString()+' candles   ·   '+(expected-data.length)+' missing intervals   ·   '+data.filter(r=>r.at(-1)==='ready').length+' ready';
+let traces=[{type:'candlestick',name:s,x,open:col(1),high:col(2),low:col(3),close:col(4)},{x,y:col(5),type:'bar',name:'Volume',yaxis:'y2',marker:{color:'#629bb0'}}];
+fields.forEach((n,i)=>{let axis=n==='rsi'?3:n.startsWith('macd')?4:n==='atr'?5:n==='adx'?6:n==='rvol'?7:1;traces.push({type:n==='macd_hist'?'bar':'scatter',mode:'lines',name:n.replaceAll('_',' '),x,y:col(i+6),yaxis:axis===1?'y':'y'+axis,visible:axis!==1||['ema_9','ema_21','provider_session_vwap'].includes(n)?true:'legendonly',line:{width:1.5}})});
+let layout={height:1150,hovermode:'x unified',margin:{t:25,l:75,r:15,b:80},xaxis:{type:'category',nticks:9,rangeslider:{visible:false}},legend:{orientation:'h',y:-.1},font:{family:'system-ui'},plot_bgcolor:'#fbfcfd'};
+['USD','Volume','RSI','MACD','ATR','ADX','RVOL'].forEach((n,i)=>layout['yaxis'+(i?i:'')]={title:{text:n},domain:i?[.6-i*.1,.68-i*.1]:[.61,1],gridcolor:'#e2ebef'});
+await Plotly.newPlot('plot',traces,layout,{responsive:true,displaylogo:false});
+}catch(e){summary.textContent='Unable to load local data. Keep the charts folder beside this file.'}finally{el('apply').disabled=false}}
+el('apply').onclick=draw;draw();
+</script></html>
